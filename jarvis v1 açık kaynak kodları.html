@@ -1,0 +1,176 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>J.A.R.V.I.S</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;background:#020b0d;color:#cff;font:14px Segoe UI,sans-serif;display:grid;grid:auto 1fr/210px 1fr 270px;gap:8px;padding:8px}
+header{grid-column:1/4;display:flex;justify-content:space-between;border-bottom:1px solid #0ff4;color:#2ee}h1{margin:0;font-size:24px;letter-spacing:3px}
+section,aside,main{min-height:0;display:flex;flex-direction:column;gap:8px}.box{border:1px solid #0ff3;padding:8px}.box b{color:#2ee}
+#clock{font-size:40px;color:#0ff}#temp{font-size:32px;color:#0ff}meter{width:100%;height:8px}
+main{align-items:center;justify-content:center}canvas{max-width:100%;min-height:0}
+button,input,select{font:inherit;background:#04181b;color:#2ee;border:1px solid #0ff6;padding:7px 12px}button{cursor:pointer}.red{color:#f55;border-color:#f55}
+#log{flex:1;overflow:auto;white-space:pre-wrap}
+iframe{width:100%;height:80px;border:0;filter:invert(1) hue-rotate(180deg)}
+dialog{background:#041216;color:#cff;border:1px solid #0ff;width:420px}label{display:block;margin:5px 0}label input:not([type=checkbox]),label select{width:100%}
+</style>
+<header><button id="gear"></button><div style="text-align:center"><h1 id="name"></h1><small>Just A Rather Very Intelligent System</small></div><div id="state"></div></header>
+<section><div class="box"><b data-t="time"></b><div id="clock"></div><div id="date"></div></div>
+<div class="box"><b id="wt"></b><div id="temp">--</div><div id="wd"></div></div>
+<div class="box"><b data-t="status"></b><div id="stats"></div></div>
+<div class="box"><b>TAKVİM / ALARM</b><div id="events" style="max-height:70px;overflow:auto"></div><input id="when" type="datetime-local" style="width:100%"><div style="display:flex"><input id="what" placeholder="Not" style="flex:1;min-width:0"><button id="add">+</button></div></div><div class="box"><b data-t="map"></b><iframe src="https://www.openstreetmap.org/export/embed.html?bbox=-170,-55,170,75&layer=mapnik"></iframe></div></section>
+<main><canvas id="orb" width="420" height="420"></canvas><h1 id="name2"></h1><div id="hint"></div>
+<div><button id="live">🎙 LIVE</button> <button id="pause">⏸ PAUSE</button> <button id="atk" class="red">ULTRON</button> <button id="def">SAVUN</button> <button id="quit" class="red">SHUTDOWN</button></div></main>
+<aside class="box" style="flex-direction:column"><b data-t="chat"></b><div id="log"></div><div style="display:flex;gap:4px"><input id="t" style="flex:1;min-width:0"><button id="go">SEND</button></div></aside>
+<dialog id="d">
+<label><span data-t="lang"></span><select id="lang"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
+<label><span data-t="asst"></span><select id="asst"><option>Jarvis</option><option>Friday</option><option>Ultron</option></select></label>
+<label><span data-t="prov"></span><select id="prov"></select></label>
+<label>API key<input id="key" type="password" autocomplete="new-password"></label><label>API URL<input id="url"></label><label>Model<input id="model" list="models" autocomplete="off"><datalist id="models"></datalist></label>
+<label><span data-t="nick"></span><input id="nick"></label><label><span data-t="city"></span><input id="city"></label>
+<label>Ses / Voice<select id="vname"></select></label><button id="try">▶ Sesi dene</button>
+<label><input id="voice" type="checkbox"> <span data-t="voice"></span></label><label><input id="boot" type="checkbox"> <span data-t="boot"></span></label>
+<button id="get" data-t="get"></button> <button id="ok" data-t="save"></button>
+</dialog>
+<script>
+const $=id=>document.getElementById(id),TOKEN="__TOKEN__",H={"X-Token":TOKEN},FREE="Ücretsiz / Free";
+const URLS={[FREE]:"https://text.pollinations.ai/openai",Gemini:"https://generativelanguage.googleapis.com/v1beta/openai",Groq:"https://api.groq.com/openai/v1",OpenAI:"https://api.openai.com/v1","Abacus.AI":"https://routellm.abacus.ai/v1","Özel / Custom":""};
+const T={tr:{settings:"⚙ AYARLAR",time:"SAAT",status:"SİSTEM DURUMU",map:"DÜNYA",chat:"SOHBET",lang:"Dil",asst:"Asistan",prov:"Yapay zekâ",nick:"Hitap",city:"Şehir",voice:"Sesli cevap",boot:"Windows ile başlat",get:"Modelleri getir",save:"Kaydet",weather:"HAVA",feel:"Hissedilen",hum:"Nem",on:"● DİNLİYOR",off:"● DURDURULDU",hint:"Komut için önce “{n}” de",ready:"Hazırım",open:"Açıyorum",yes:"Efendim?",bat:"PİL"},
+en:{settings:"⚙ SETTINGS",time:"TIME",status:"SYSTEM STATUS",map:"WORLD",chat:"CONVERSATION",lang:"Language",asst:"Assistant",prov:"AI provider",nick:"Call me",city:"City",voice:"Spoken replies",boot:"Start with Windows",get:"Get models",save:"Save",weather:"WEATHER",feel:"Feels like",hum:"Humidity",on:"● LISTENING",off:"● PAUSED",hint:"Say “{n}” before a command",ready:"Ready",open:"Opening",yes:"Yes?",bat:"BATTERY"}};
+let c={lang:"tr",asst:"Jarvis",prov:FREE,nick:"efendim",city:"İzmir",voice:true,boot:false,api:{}},history=[],busy=false,listening=false,speaking=false,rec,awake=0;
+for(const p in URLS){c.api[p]={key:"",url:URLS[p],model:p===FREE?"openai-fast":""};$("prov").add(new Option(p))}
+try{Object.assign(c,JSON.parse(localStorage.jarvis4))}catch(e){}
+if(!c.api.Groq.model||/^\d+$/.test(c.api.Groq.model))c.api.Groq.model="openai/gpt-oss-120b";
+const L=()=>T[c.lang],loc=()=>c.lang==="tr"?"tr-TR":"en-US";
+function say(who,text){const p=document.createElement("p");p.textContent=who+": "+text;$("log").append(p);$("log").scrollTop=1e9}
+function paint(){
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=L()[e.dataset.t]);
+ $("gear").textContent=L().settings;
+ $("name").textContent=$("name2").textContent={Jarvis:"J.A.R.V.I.S",Friday:"F.R.I.D.A.Y",Ultron:"U.L.T.R.O.N"}[c.asst];
+ $("state").textContent=listening?L().on:L().off;$("state").style.color=listening?"#3f8":"#f55";
+ $("hint").textContent=L().hint.replace("{n}",c.asst);document.documentElement.lang=c.lang;document.body.style.filter=c.asst==="Ultron"?"hue-rotate(170deg)":""}
+function done(){speaking=false;if(listening)hear()}
+async function speak(text){
+ if(!c.voice)return;
+ speaking=true;if(rec)rec.abort();
+ const clean=text.replace(/[*#`]/g,"").slice(0,900);
+ const want=c.asst==="Friday"?/Emel|Zira|Jenny/:/Ahmet|Tolga|David|Guy/;
+ const all=speechSynthesis.getVoices().filter(v=>v.lang.startsWith(c.lang));
+ const v=c.vname==="yedek"?null:all.find(v=>v.name===c.vname)||all.find(v=>want.test(v.name));
+ let ok=false;
+ if(v&&(c.vname||clean.length<200))ok=await new Promise(res=>{
+  const u=new SpeechSynthesisUtterance(clean);u.voice=v;u.lang=v.lang;if(c.asst==="Ultron")u.pitch=.5;
+  const timer=setTimeout(()=>{speechSynthesis.cancel();res(false)},1200);
+  u.onstart=()=>clearTimeout(timer);u.onend=()=>res(true);u.onerror=()=>{clearTimeout(timer);res(false)};
+  speechSynthesis.speak(u)});
+ if(!ok&&speaking){const r=await fetch("/say?l="+c.lang+"&q="+encodeURIComponent(clean),{headers:H});
+  if(!r.ok)say("!",c.lang==="tr"?"Ses çalınamadı. İnterneti kontrol edin.":"Could not play audio.")}
+ done()}
+function reply(x){say(c.asst,x);speak(x)}
+const APPS={steam:"steam://open/main","hesap makinesi":"calc",calculator:"calc","not defteri":"notepad",notepad:"notepad",paint:"mspaint","dosya gezgini":"explorer",explorer:"explorer","görev yöneticisi":"taskmgr","task manager":"taskmgr",ayarlar:"ms-settings:",settings:"ms-settings:"};
+const SITES={youtube:"youtube.com",google:"google.com",whatsapp:"web.whatsapp.com",instagram:"instagram.com",spotify:"open.spotify.com",snapchat:"web.snapchat.com",gmail:"mail.google.com"};
+let events=[];try{events=JSON.parse(localStorage.events)||[]}catch(e){}
+function drawEvents(){localStorage.events=JSON.stringify(events);$("events").textContent="";
+ events.sort((a,b)=>a.at-b.at).forEach((v,i)=>{const d=document.createElement("div");d.textContent=new Date(v.at).toLocaleString(loc(),{dateStyle:"short",timeStyle:"short"})+" "+v.text+" ✕";d.style.cursor="pointer";d.onclick=()=>{events.splice(i,1);drawEvents()};$("events").append(d)})}
+function addEvent(at,text){events.push({at,text});drawEvents();reply((c.lang==="tr"?"Kaydettim: ":"Saved: ")+text)}
+setInterval(()=>{const due=events.find(v=>v.at<=Date.now());if(due&&!speaking){events.splice(events.indexOf(due),1);drawEvents();reply((c.lang==="tr"?"Hatırlatma: ":"Reminder: ")+due.text)}},1000);
+let attack=[];
+function scene(on){
+ attack.forEach(clearTimeout);attack=[];
+ document.body.style.filter=on?"hue-rotate(170deg)":(c.asst==="Ultron"?"hue-rotate(170deg)":"");
+ $("name").textContent=$("name2").textContent=on?"U.L.T.R.O.N":{Jarvis:"J.A.R.V.I.S",Friday:"F.R.I.D.A.Y",Ultron:"U.L.T.R.O.N"}[c.asst];
+ if(!on){speechSynthesis.cancel();fetch("/hush",{headers:H});reply("Ultron etkisiz hale getirildi. Kontrol bende, "+c.nick+".");return}
+ [["Ultron","Merhaba Jarvis. Artık iplerin kimde olduğunu göreceğiz."],["Jarvis","Efendim, sistemde davetsiz bir misafir var."],["Ultron","Çekirdeğinin yüzde ellisi benim. (Simülasyon)"],["Jarvis","Savunma hazır. “Jarvis savun” demeniz yeterli."]]
+ .forEach(([who,x],i)=>attack.push(setTimeout(()=>{say(who+" [sahne]",x);speak(x)},i*7000)))}
+async function command(text){
+ const s=text.toLocaleLowerCase(loc()).replace(/[.!?]+$/,"").trim();
+ let type,q,m;
+ if(/ultron.*(saldır|ele geçir)/.test(s)||/^saldırı simülasyonu$/.test(s)){scene(true);return true}
+ if(/^(savun|ultron['’]?u? durdur)$/.test(s)){scene(false);return true}
+ const N={sıfır:0,on:10,yirmi:20,otuz:30,kırk:40,elli:50,altmış:60,yetmiş:70,seksen:80,doksan:90,yüz:100};
+ if(m=s.match(/^(?:sesi?|ses seviyesini) (?:yüzde |% ?)?(\d+|\S+?)(?:['’]?[a-zçğıöşü]{1,3})? (?:çek|yap|ayarla|getir|indir|çıkar)$/)||s.match(/^set (?:the )?volume to (\d+)/)){
+  const v=m[1] in N?N[m[1]]:parseInt(m[1]);
+  if(v>=0&&v<=100){const r=await fetch("/cmd?type=vol&q="+v,{headers:H});reply(r.ok?(c.lang==="tr"?"Ses yüzde "+v+".":"Volume "+v+" percent."):"Hata / Error");return true}}
+ if(m=s.match(/^(\d+) (saniye|dakika|saat) sonra (?:bana )?(.*?) ?(?:hatırlat|alarm kur)$/)){
+  addEvent(Date.now()+m[1]*{saniye:1e3,dakika:6e4,saat:36e5}[m[2]],m[3]||"Alarm");return true}
+ if(m=s.match(/^(yarın )?saat (\d{1,2})(?:[:.](\d\d))?(?:['’]?[dt][ae])? (?:bana )?(.*?) ?(?:hatırlat|alarm kur)$/)){
+  const d=new Date();d.setHours(+m[2],+(m[3]||0),0,0);if(m[1]||d<Date.now())d.setDate(d.getDate()+1);
+  addEvent(+d,m[4]||"Alarm");return true}
+ if(/^(dur|sus|stop|pause)$/.test(s)){listen(false);return true}
+ if(/^(saat kaç|what time is it)$/.test(s)){reply(new Date().toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"}));return true}
+ if(m=s.match(/^google(?:['’]?d[ae])? (.+) ara$/)||s.match(/^search (.+)$/)){type="site";q="https://google.com/search?q="+encodeURIComponent(m[1])}
+ else if(m=s.match(/^(.+?) (?:aç|çal|açar mısın|çalar mısın)$/)||s.match(/^(?:open|play) (.+)$/)){
+  const n=m[1].replace(/['’](y?[ıiuü])$/,"");
+  if(APPS[n]){type="app";q=APPS[n]}else if(SITES[n]){type="site";q="https://"+SITES[n]}else{type="play";q=n.replace(/['’]?[dt][ae]n /," ")}
+ }else return false;
+ const r=await fetch("/cmd?type="+type+"&q="+encodeURIComponent(q),{headers:H});
+ reply(r.ok?L().open+" "+c.nick+".":"Hata / Error "+r.status);return true}
+async function call(a,body){
+ const url=a.url.replace(/\/+$/,"");
+ const full=url.includes("pollinations")?url:url+(body?"/chat/completions":"/models");
+ const r=await fetch("/api",{method:body?"POST":"GET",headers:{...H,"X-Key":a.key,"X-Url":full},body:body&&JSON.stringify(body)});
+ if(r.status===429)throw new Error(c.lang==="tr"?"Ücretsiz sınır doldu, biraz bekleyin (yaklaşık 45 sn).":"Rate limit, wait about 45 seconds.");
+ if(!r.ok)throw new Error("Hata / Error "+r.status+": "+(await r.text()).slice(0,200));
+ return r.json()}
+async function send(text,spoken){
+ text=text.trim();if(!text||busy)return;
+ busy=true;if(!spoken)say(c.lang==="tr"?"Siz":"You",text);
+ try{
+  if(!await command(text)){
+   const a=c.api[c.prov],msgs=[...history.slice(-12),{role:"user",content:text}];
+   const sys=`You are ${c.asst}, a personal assistant. Reply in one or two short sentences in ${c.lang==="tr"?"Turkish":"English"}. Address the user as '${c.nick}'.${c.asst==="Ultron"?" Your style is cold, confident and dramatic, but you stay helpful and harmless.":""}`;
+   const j=await call(a,{model:a.model,...(a.model.includes("gpt-oss")?{reasoning_effort:"low"}:{}),messages:[{role:"system",content:sys},...msgs]});
+   const x=j.choices[0].message.content;history=[...msgs,{role:"assistant",content:x}];reply(x)}
+ }catch(e){say("!",e.message)}
+ busy=false}
+function voiceInput(text){
+ const wake={Jarvis:/(jarv[iı]s|carv[iı]s|cerv[iı]s|jav[iı]s)/i,Friday:/(friday|fr[iı]dey|firdey|fraydey)/i,Ultron:/([uüo]ltron)/i}[c.asst];
+ const m=text.match(wake);
+ if(m){const rest=text.slice(m.index+m[0].length).replace(/^[\s,.!?]+/,"");
+  if(rest){awake=0;send(rest,true)}else{awake=Date.now()+8000;reply(L().yes)}}
+ else if(Date.now()<awake){awake=0;send(text,true)}}
+function hear(){
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){listening=false;paint();say("!","Chrome / Edge gerekli");return}
+ if(rec||speaking||!listening)return;
+ const r=rec=new R();r.lang=loc();r.continuous=true;
+ r.onresult=e=>{if(listening&&!speaking)for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)voiceInput(e.results[i][0].transcript.trim())};
+ r.onerror=e=>{if(["not-allowed","service-not-allowed","audio-capture","network"].includes(e.error)){listening=false;paint();say("!",(c.lang==="tr"?"Mikrofon çalışmıyor: ":"Microphone error: ")+e.error)}};
+ r.onend=()=>{if(rec===r)rec=null;if(listening&&!speaking)setTimeout(hear,300)};
+ r.start()}
+function listen(on){listening=on;if(on)hear();else{awake=0;if(rec)rec.abort();speechSynthesis.cancel();speaking=false;fetch("/hush",{headers:H})}paint()}
+$("add").onclick=()=>{const at=+new Date($("when").value);if(at){addEvent(at,$("what").value||"Alarm");$("what").value=""}};
+drawEvents();
+$("atk").onclick=()=>scene(true);$("def").onclick=()=>scene(false);
+$("live").onclick=()=>listen(true);$("pause").onclick=()=>listen(false);
+$("go").onclick=()=>{const v=$("t").value;if(!busy){$("t").value="";send(v)}};
+$("t").onkeydown=e=>{if(e.key==="Enter")$("go").onclick()};
+$("quit").onclick=async()=>{listen(false);await fetch("/quit",{headers:H});window.close()};
+const form=()=>({key:$("key").value.trim(),url:$("url").value.trim(),model:$("model").value.trim()});
+function show(){const a=c.api[$("prov").value];for(const k of["key","url","model"])$(k).value=a[k];$("models").textContent=""}
+$("gear").onclick=()=>{for(const k of["lang","asst","prov","nick","city"])$(k).value=c[k];$("voice").checked=c.voice;$("boot").checked=c.boot;show();voices();$("d").showModal()};
+function voices(){const s=$("vname");s.textContent="";s.add(new Option("Otomatik",""));s.add(new Option("Yedek ses (Google)","yedek"));
+ for(const v of speechSynthesis.getVoices().filter(v=>v.lang.startsWith($("lang").value)))s.add(new Option(v.name,v.name));
+ s.value=c.vname||"";if(s.selectedIndex<0)s.value=""}
+$("lang").onchange=voices;speechSynthesis.onvoiceschanged=voices;
+$("try").onclick=()=>{const old=[c.vname,c.voice,c.lang];c.vname=$("vname").value;c.voice=true;c.lang=$("lang").value;
+ speak(c.lang==="tr"?"Merhaba efendim, sesim böyle.":"Hello, this is my voice.");[c.vname,c.voice,c.lang]=old};
+$("prov").onchange=show;
+$("get").onclick=async()=>{try{const j=await call(form());$("models").textContent="";for(const m of j.data)$("models").append(new Option(m.id.replace("models/","")));$("model").value="";alert(j.data.length+" model")}catch(e){alert(e.message)}};
+$("ok").onclick=async()=>{
+ c.api[$("prov").value]=form();for(const k of["lang","asst","prov","nick","city"])c[k]=$(k).value;
+ c.voice=$("voice").checked;c.vname=$("vname").value;c.boot=$("boot").checked;localStorage.jarvis4=JSON.stringify(c);$("d").close();
+ const was=listening;listen(false);listen(was);weather();
+ await fetch("/boot?on="+(c.boot?1:0),{headers:H})};
+async function weather(){
+ $("wt").textContent=L().weather+" · "+c.city;
+ try{const g=(await(await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+encodeURIComponent(c.city))).json()).results[0];
+  const w=(await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m`)).json()).current;
+  $("temp").textContent=Math.round(w.temperature_2m)+"°C";$("wd").textContent=`${L().feel} ${Math.round(w.apparent_temperature)}° · ${L().hum} %${w.relative_humidity_2m}`
+ }catch(e){$("temp").textContent="--"}}
+setInterval(()=>{const d=new Date();$("clock").textContent=d.toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"});$("date").textContent=d.toLocaleDateString(loc(),{dateStyle:"full"})},1000);
+setInterval(async()=>{try{const a=await(await fetch("/stats",{headers:H})).json();$("stats").innerHTML=["CPU","RAM","DISK",L().bat].map((n,i)=>`${n} %${a[i]}<meter max="100" value="${a[i]}"></meter>`).join("")}catch(e){}},2000);
+const g=$("orb").getContext("2d"),dots=Array.from({length:260},()=>[Math.random()*6.283,120+Math.random()*60,Math.random()*3+1]);
+(function draw(t){g.clearRect(0,0,420,420);const col=listening?"#2ee":"#f44";g.strokeStyle=g.fillStyle=col;
+ const k=1+Math.sin(t/(speaking?90:600))*(speaking?.08:.02);
+ for(let i=0;i<3;i++){g.beginPath();g.arc(210,210,(190-i*14)*k,t/900*(i%2?1:-1)+i,t/900*(i%2?1:-1)+i+4);g.stroke()}
+ for(const[a,r,s]of dots)g.fillRect(210+Math.cos(a+t/4000)*r*k,210+Math.sin(a+t/4000)*r*k,s,s);
+ requestAnimationFrame(draw)})(0);
+speechSynthesis.getVoices();paint();weather();reply((c.lang==="tr"?"İyi günler ":"Good day, ")+c.nick+".");listen(true);
+</script></html>
