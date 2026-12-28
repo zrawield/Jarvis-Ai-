@@ -28,10 +28,7 @@ Günlük görevleri otomatize etmek, sesli komutları işlemek ve bilgisayar kon
 4. **Asistanı Çalıştırın:**
    Kurulum tamamlandıktan sonra **masaüstünüze gelen J.A.R.V.I.S. simgesine** çift tıklayarak asistanı hemen kullanmaya başlayabilirsiniz!
 
-> **💡 İpucu:** Eğer kurulum sırasında Windows SmartScreen ("Windows kişisel bilgisayarınızı korudu") uyarısı alırsanız, **"Ek bilgi"** > **"Yine de çalıştır"** seçeneğine tıklayarak devam edebilirsiniz.
-
-## 🤝 Katkıda Bulunma
-Katkılarınız projeyi daha iyi hale getirecektir! Hata bildirimleri veya yeni özellik önerileri için bir *Issue* açabilir ya da doğrudan *Pull Request* gönderebilirsiniz.
+> **💡 İpucu:** Eğer kurulum sırasında Windows SmartScreen ("Windows kişisel bilgisayarınızı korudu") uyarısı alırsanız, **"Ek bilgi"** > **"Yine de çalıştır"** seçeneğine tıklayarak devam edebilirsiniz
 
 ## ⚠️ Yasal Uyarı (Disclaimer)
 Bu proje tamamen eğitim ve kişisel geliştirme amaçlı oluşturulmuş bağımsız bir açık kaynak çalışmasıdır. "J.A.R.V.I.S." ismi ve konsepti Marvel Entertainment / Disney'e aittir; bu projenin ilgili kurumlarla herhangi bir resmi bağı veya ticari amacı bulunmamaktadır.
