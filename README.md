@@ -1,36 +1,30 @@
-# 🤖 J.A.R.V.I.S. - Kişisel Yapay Zeka Asistanı
+🤖 JARVIS - Kişisel Sesli Yapay Zeka Asistanı
 
-Günlük görevleri otomatize etmek, sesli komutları işlemek ve bilgisayar kontrolünü kolaylaştırmak amacıyla geliştirilmiş, tek tıkla kurulabilen kişisel yapay zeka asistanı.
+JARVIS, bilgisayarınızı sesli komutlarla yönetebileceğiniz, doğal sesli sohbet edebileceğiniz ve arayüzünü kendi tarzınıza göre özelleştirebileceğiniz gelişmiş bir masaüstü yapay zeka asistanıdır.
 
-## ✨ Özellikler
-- **Tak-Çalıştır Kurulum:** Ekstra bir yazılım veya kodlama bilgisi gerektirmeden `kur.bat` ile otomatik kurulum.
-- **Sesli İletişim:** Mikrofon üzerinden komut algılama ve sesli yanıt üretme.
-- **Yapay Zeka Entegrasyonu:** Doğal dil işleme ile akıllı sohbet ve soru-cevap yeteneği.
-- **Sistem Otomasyonu:** Uygulama açma/kapatma, web araması yapma ve temel bilgisayar kontrolleri.
-- *(Buraya kendi eklediğin özel yetenekleri madde olarak ekleyebilirsin)*
+✨ Öne Çıkan Özellikler
 
-## 🛠️ Sistem Gereksinimleri
-- Windows 10 veya Windows 11 işletim sistemi
-- Mikrofon ve hoparlör/kulaklık
-- Aktif internet bağlantısı
+• 🎙️ Gerçek Zamanlı Sesli Sohbet: Yapay zeka ile akıcı ve doğal bir şekilde sesli iletişim kurun.
+• ⚡ Sesli Asistan Komutları: Bilgisayarınızdaki işlemleri, uygulamaları ve günlük görevleri yalnızca sesinizle yönetin.
+• 🎭 Karakter Seçenekleri: Ruh halinize veya kullanım amacınıza göre JARVIS, FRIDAY ve ULTRON kişilikleri arasında geçiş yapın.
+• 🔊 Özelleştirilebilir Sesler: Asistanınızın ses tonunu ve konuşma stilini dilediğiniz gibi ayarlayın.
+• 🖥️ Özelleştirilebilir HUD Arayüzü: Fütüristik HUD temalarını ve ekran görünümlerini anlık olarak değiştirin.
 
-## 🚀 Kurulum ve Kullanım
+📥 Kurulum (Windows)
 
-1. **Projeyi İndirin:**
-   Sağ üstteki **Code > Download ZIP** butonuna tıklayarak projeyi bilgisayarınıza indirin (veya *Releases* sekmesinden güncel sürümü indirin).
+Uygulamayı bilgisayarınıza kurmak için aşağıdaki adımları izleyin:
+1. Projenin Releases (Sürümler) sekmesinden en güncel JARVIS-<sürüm>-Windows-Setup.exe dosyasını indirin.
+2. İndirdiğiniz kurulum dosyasına çift tıklayarak kurulum sihirbazını başlatın.
+(Not: Windows SmartScreen mavi uyarı ekranı çıkarsa Ek bilgi > Yine de çalıştır seçeneğine tıklayın.)
+3. Kurulum tamamlandıktan sonra masaüstündeki kısayoldan veya Başlat menüsünden JARVIS'i açın.
+4. Gerekli ayarlarınızı yapın ve asistanınızla konuşmaya başlayın!
 
-2. **ZIP Dosyasını Çıkartın:**
-   İndirdiğiniz `.zip` dosyasına sağ tıklayıp **"Tümünü Ayıkla..."** diyerek dosyaları bir klasöre çıkartın. *(Kurulumun doğru çalışması için dosyaları ZIP içinden çıkarmış olmanız önemlidir.)*
+🛠️ Kullanım İpuçları
 
-3. **Kurulumu Başlatın:**
-   Çıkarttığınız klasörün içindeki **`kur.bat`** dosyasına çift tıklayın. Kurulum sihirbazı gerekli ayarlamaları otomatik olarak yapacaktır.
+• Karakter Değiştirme: Ayarlar menüsünden JARVIS, FRIDAY veya ULTRON modlarından birini seçerek asistanın tepkilerini ve tarzını değiştirebilirsiniz.
+• HUD Özelleştirme: Arayüz ayarları üzerinden farklı HUD tasarımları arasından size en uygun olanı aktif edebilirsiniz.
 
-4. **Asistanı Çalıştırın:**
-   Kurulum tamamlandıktan sonra **masaüstünüze gelen J.A.R.V.I.S. simgesine** çift tıklayarak asistanı hemen kullanmaya başlayabilirsiniz!
+👨‍💻 Geliştirici
 
-> **💡 İpucu:** Eğer kurulum sırasında Windows SmartScreen ("Windows kişisel bilgisayarınızı korudu") uyarısı alırsanız, **"Ek bilgi"** > **"Yine de çalıştır"** seçeneğine tıklayarak devam edebilirsiniz
-
-## ⚠️ Yasal Uyarı (Disclaimer)
-Bu proje tamamen eğitim ve kişisel geliştirme amaçlı oluşturulmuş bağımsız bir açık kaynak çalışmasıdır. "J.A.R.V.I.S." ismi ve konsepti Marvel Entertainment / Disney'e aittir; bu projenin ilgili kurumlarla herhangi bir resmi bağı veya ticari amacı bulunmamaktadır.
----
-**Geliştirici:** [Alerenegeacar](https://github.com)
+Made by alperenegeacar
+Projeyi beğendiyseniz sağ üstten ⭐ (Star) vererek destek olabilirsiniz!
