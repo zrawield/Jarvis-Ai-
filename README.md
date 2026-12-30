@@ -1,25 +1,27 @@
 JARVIS
 
-Windows için geliştirilmiş, sesli komutlarla çalışan, özelleştirilebilir arayüze ve farklı yapay zeka karakterlerine sahip masaüstü sesli asistan.
+Windows için geliştirilmiş, özelleştirilebilir arayüze ve farklı karakter seçeneklerine sahip yapay zeka destekli sesli asistan.
 
 Özellikler
 
-• Gerçek Zamanlı Sesli Sohbet: Doğal konuşma akışıyla asistanla sesli iletişim kurma.
-• Sesli Asistan Komutları: Bilgisayar kontrolü, uygulama başlatma ve günlük görevleri sesli komutlarla yönetme.
-• Karakter Seçenekleri: Kullanım tarzınıza göre JARVIS, FRIDAY veya ULTRON kişilikleri arasında geçiş yapma.
-• Özelleştirilebilir Sesler: Seçtiğiniz karaktere veya kişisel tercihinize uygun ses profillerini ayarlama.
-• Değiştirilebilir HUD Arayüzü: Masaüstü deneyiminize uyum sağlayan farklı görsel arayüz (HUD) temaları.
+• Gerçek Zamanlı Sesli Sohbet: Doğal ve akıcı bir şekilde sesli iletişim kurma imkanı.
+• Sesli Asistan Komutları: Bilgisayar üzerindeki işlemleri ve çeşitli komutları sesli olarak yönetebilme.
+• Karakter ve Ses Seçenekleri: Jarvis, Friday ve Ultron modları arasında geçiş yapabilme ve ses ayarlarını kişiselleştirme.
+• Özelleştirilebilir HUD Arayüzü: Kullanım tarzınıza uygun farklı HUD tasarımlarını seçip değiştirme imkanı.
 
 Kurulum
 
-1. GitHub deposundaki Releases (Sürümler) sekmesine gidin.
-2. En güncel JARVIS-<sürüm>-Windows-Setup.exe dosyasını bilgisayarınıza indirin.
-3. İndirdiğiniz kurulum dosyasını çalıştırın ve ekrandaki adımları tamamlayın.
-	• Not: Windows Defender SmartScreen uyarısı ile karşılaşırsanız Ek bilgi > Yine de çalıştır seçeneğine tıklayarak kurulumu sürdürebilirsiniz.
-4. Kurulum tamamlandıktan sonra masaüstünden veya Başlat menüsünden JARVIS'i açın.
+1. GitHub üzerindeki Releases (Sürümler) bölümünden en güncel jarvis-<sürüm>-windows-setup.exe dosyasını indirin.
+2. İndirdiğiniz kurulum dosyasını çalıştırın ve ekrandaki kurulum adımlarını takip edin.
+3. Kurulum tamamlandıktan sonra uygulamayı başlatın.
+(Not: Kurulum sırasında Windows Defender SmartScreen uyarısı ile karşılaşırsanız "Ek bilgi" seçeneğine tıklayıp "Yine de çalıştır" diyerek devam edebilirsiniz.)
 
 Kullanım
 
-• Uygulamayı başlattıktan sonra mikrofon izinlerinin açık olduğundan emin olun.
-• Ayarlar menüsünden istediğiniz karakteri (JARVIS, FRIDAY, ULTRON), ses tonunu ve HUD tasarımını seçin.
-• Sesli komut vererek veya sohbet başlatarak asistanı kullanmaya başlayın.
+1. Uygulamayı açtıktan sonra ayarlar menüsünden tercih ettiğiniz karakteri (Jarvis, Friday veya Ultron) ve ses profilini seçin.
+2. İstediğiniz HUD görünümünü belirleyin.
+3. Mikrofon erişimine izin verdikten sonra sesli komutlarınızı vermeye veya sohbet etmeye başlayabilirsiniz.
+
+Geliştirici
+
+Made by alperenegeacar
